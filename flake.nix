@@ -35,6 +35,8 @@
         figures = import ./generators/coexec-figures.nix { inherit pkgs; };
       };
 
+      dominance-deck = import ./generators/propositional-dominance-deck.nix { inherit pkgs; };
+
       # Site output (this is the static site generation in action)
       site =
         let
@@ -81,6 +83,7 @@
               ))
               # Figures for the CoExec deck, rendered from source at build time
               figures
+              dominance-deck
               # The four assembly listings the live-range widget reads. Kept in
               # src/figures/coexec/asm so the extractor that maps fragments onto
               # their lines sits beside them, and copied here rather than
@@ -110,7 +113,7 @@
       packages.${system} = {
         # Buildable on its own so the ~7 min figure render can be iterated on
         # without rebuilding the whole site.
-        inherit site figures;
+        inherit site figures dominance-deck;
       };
 
       apps.${system} = {
@@ -119,7 +122,7 @@
           program =
             let
               moddConfig = pkgs.writeText "modd.conf" ''
-                src/** flake.nix flake.lock {
+                src/** generators/** flake.nix flake.lock {
                   prep: nix build .#site
                   prep: chmod -R u+w _site 2>/dev/null || true
                   prep: rm -rf _site
